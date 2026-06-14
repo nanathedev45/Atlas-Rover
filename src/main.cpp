@@ -14,6 +14,10 @@ int deg;
 int steerPin;
 Servo steerServo;
 
+int currentGear = 1;
+bool lastL1State = false;
+bool lastR1State = false;
+
 void setup() {
     Serial.begin(115200);
     PS4.begin();
@@ -27,6 +31,14 @@ void setup() {
     if (PS4.isConnected()) {
         Serial.println("Connected");
     }
+}
+
+void rumble() {
+    PS4.setRumble(100, 200);
+    PS4.sendToController();
+    delay(200);
+    PS4.setRumble(0, 0);
+    PS4.sendToController();
 }
 
 void drive(int actualSpeed) {
@@ -78,8 +90,8 @@ void turning(int steering, int deg) {
 }
 
 void move(int speed, int actualSpeed) {
-    if (PS4.L1()) {
-        Serial.println("L1 pressed, emergency stop activated");
+    if (PS4.PSButton()) {
+        Serial.println("PS button pressed, emergency stop activated");
         speed = 0;
     }
     if (speed > 0) {
@@ -104,3 +116,27 @@ void loop() {
     }
     delay(1000);
 }
+
+void gearShift() {
+    bool currentR1 = PS4.R1();
+    bool currentL1 = PS4.L1();
+
+    if (currentR1 && !lastR1State) {
+        if (currentGear < 5) {
+            currentGear++;
+        }
+        else {
+            rumble();
+        }
+    }
+    else if (currentL1 && !lastL1State) {
+        if (currentGear > 1) {
+            currentGear--;
+        } else {
+            rumble();
+        }
+        }
+
+    lastL1State = currentL1;
+    lastR1State = currentR1;
+    }
