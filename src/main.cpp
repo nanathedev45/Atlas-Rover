@@ -72,7 +72,9 @@ void stop() {
 }
 
 void turning(int steering, int deg) {
-    steering = PS4.RStickX();
+    int left = PS4.L2();
+    int right = PS4.R2();
+    steering = right-left;
     Serial.println("Steering: "+steering);
     deg = map(steering, -255, 255, 0, 180);
     if (PS4.R1()) {
