@@ -78,7 +78,7 @@ void turning(int steering, int deg) {
     Serial.println("Steering: "+steering);
     deg = map(steering, -255, 255, 0, 180);
     if (PS4.R1()) {
-        Serial.println("R1 pressed, steering overrode, straightened");
+        Serial.println("R1 pressed, steering override activated, straightened");
         deg = 90;
     }
     steerServo.write(deg);
