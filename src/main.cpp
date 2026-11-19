@@ -72,8 +72,8 @@ void stop() {
 }
 
 void turning(int steering, int deg) {
-    int left = PS4.L2();
-    int right = PS4.R2();
+    int left = PS4.LStickX();
+    int right = PS4.RStickX();
     steering = right-left;
     Serial.println("Steering: "+steering);
     deg = map(steering, -255, 255, 0, 180);
@@ -109,7 +109,9 @@ void loop() {
     if (PS4.isConnected()) {
         PS4.setLed(0, 255, 0);
         PS4.sendToController();
-        speed = PS4.LStickY();
+        int throttle = PS4.R2Value();
+        int brake = PS4.L2Value();
+        speed = throttle - brake;
         actualSpeed = map(speed, -255, 255, 0, 1023);
         move(speed, actualSpeed);
         turning(steering, deg);
