@@ -24,9 +24,17 @@ Two DC drive motors run through an H-bridge motor driver (L298N-style
 | 2 × DC motors        | Rear drive, driven in parallel |
 | Hobby servo          | Steering, signal on `steerPin`. 90° = straight |
 
-> ⚠️ **Pin numbers are not set yet.** `ENA, IN1, IN2, ENB, IN3, IN4` and
-> `steerPin` in `src/Pins.cpp` are declared without values, so they default to
-> GPIO 0. Assign your wiring before flashing.
+### Pin configuration
+
+Pin numbers live in a git-ignored `.env` file. Copy the template and fill in the
+GPIO number for each signal:
+
+```bash
+cp .env.example .env
+```
+
+`load_env.py` compiles these values into the firmware, so rebuild and reflash
+after changing them. The build stops if `.env` or any pin is missing.
 
 ## Controls
 
@@ -45,6 +53,8 @@ Two DC drive motors run through an H-bridge motor driver (L298N-style
 ```
 Atlas-Rover/
 ├── platformio.ini
+├── .env.example    # Pin template, copy to .env
+├── load_env.py     # Passes .env pins to the build
 ├── include/        # Pins.h, Motor.h, Steering.h, Controller.h, GearBox.h
 └── src/            # main.cpp, Pins.cpp, Motor.cpp, Steering.cpp, Controller.cpp, GearBox.cpp
 ```
