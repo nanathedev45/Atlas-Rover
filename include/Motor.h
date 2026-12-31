@@ -1,6 +1,8 @@
 #pragma once
 
-void drive(int actualSpeed);
-void reverse(int actualSpeed);
+void drive(int pwm);
+void reverse(int pwm);
 void stop();
-void move(int speed, int actualSpeed);
+
+// speed: -255 (full reverse) to 255 (full forward)
+void move(int speed);

@@ -9,7 +9,8 @@ Two DC drive motors run through an H-bridge motor driver (L298N-style
 - Analog throttle (R2) and brake/reverse (L2) mixed into one signed speed.
 - Servo steering from the difference between the right and left stick X axes.
 - Steering-straighten override on R1.
-- Emergency stop on the PS button.
+- Emergency stop while the PS button is held.
+- Motors stop if the controller disconnects.
 - Controller LED turns green while connected.
 - 5-speed gear shift logic (R1 up, L1 down, rumble at the limits). It is
   implemented but **not yet wired into the main loop**.
@@ -46,7 +47,7 @@ after changing them. The build stops if `.env` or any pin is missing.
 | Left stick X   | Steer (left stick left → turn right; steering = R − L) |
 | R1             | Straighten steering to 90°. Gear up when `gearShift()` is enabled |
 | L1             | Gear down when `gearShift()` is enabled |
-| PS button      | Emergency stop |
+| PS button      | Emergency stop while held |
 
 ## Project structure
 
@@ -81,7 +82,7 @@ pio device monitor -b 115200   # serial log
 Dependencies are fetched automatically from `platformio.ini`:
 
 - [`aed3/PS4-esp32`](https://github.com/aed3/PS4-esp32)
-- `Servo`
+- [`arduino-libraries/Servo`](https://github.com/arduino-libraries/Servo)
 
 ### Pairing the controller
 
@@ -92,7 +93,7 @@ to `PS4.begin("xx:xx:xx:xx:xx:xx")`.
 
 ## Serial output
 
-The firmware logs its state at 115200 baud: `Connected`, `Drive mode`,
-`Reverse mode`, `Stationary mode`, the steering direction, and `Fail` while no
-controller is connected. The main loop runs about once per second
-(`delay(1000)`).
+The firmware logs at 115200 baud, only when something changes: controller
+connected or disconnected, `Drive mode`, `Reverse mode`, `Stationary mode`,
+emergency stop, and steering direction. The main loop runs about 50 times per
+second (`delay(20)`).

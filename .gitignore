@@ -70,3 +70,6 @@ Testing/
 
 # Local pin configuration
 .env
+
+# PlatformIO
+.pio/
