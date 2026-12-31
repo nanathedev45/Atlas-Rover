@@ -5,14 +5,16 @@
 
 Servo steerServo;
 
+static const int DEAD_ZONE = 8;
+
 void turning() {
     static int lastDirection = 0;
 
-    // Each stick reads -128 to 127, so the difference is -255 to 255
-    int steering = PS4.RStickX() - PS4.LStickX();
-    int deg = map(steering, -255, 255, 0, 180);
-    if (PS4.R1()) {
-        deg = 90;
+    // The stick reads -128 to 127. Near the centre, or with R3 held, go straight
+    int stick = PS4.RStickX();
+    int deg = 90;
+    if (abs(stick) > DEAD_ZONE && !PS4.R3()) {
+        deg = map(stick, -128, 127, 0, 180);
     }
     steerServo.write(deg);
 

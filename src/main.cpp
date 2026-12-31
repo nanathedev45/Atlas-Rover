@@ -3,6 +3,8 @@
 #include "Pins.h"
 #include "Motor.h"
 #include "Steering.h"
+#include "GearBox.h"
+#include "Controller.h"
 
 void setup() {
     Serial.begin(115200);
@@ -32,6 +34,8 @@ void loop() {
     }
 
     if (connected) {
+        gearShift();
+        updateRumble();
         move(PS4.R2Value() - PS4.L2Value());
         turning();
     } else {

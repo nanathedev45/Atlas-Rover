@@ -2,6 +2,7 @@
 #include <PS4Controller.h>
 #include "Motor.h"
 #include "Pins.h"
+#include "GearBox.h"
 
 // Only log when the mode changes, so the fast loop doesn't flood the serial port
 static void logMode(const char *mode) {
@@ -44,19 +45,24 @@ void stop() {
 }
 
 void move(int speed) {
-    static bool wasStopped = false;
-    bool emergencyStop = PS4.PSButton();
-    if (emergencyStop && !wasStopped) {
-        Serial.println("PS button pressed, emergency stop activated");
+    static bool emergencyStopped = false;
+
+    if (PS4.PSButton()) {
+        if (!emergencyStopped) {
+            Serial.println("Emergency stop, release the triggers and press Options to reset");
+        }
+        emergencyStopped = true;
+    } else if (emergencyStopped && PS4.Options() && speed == 0) {
+        Serial.println("Emergency stop reset");
+        emergencyStopped = false;
     }
-    wasStopped = emergencyStop;
 
     // analogWrite() is 8-bit by default, so the speed magnitude is the PWM value
-    if (emergencyStop || speed == 0) {
+    if (emergencyStopped || speed == 0) {
         stop();
     } else if (speed > 0) {
-        drive(speed);
+        drive(applyGear(speed));
     } else {
-        reverse(-speed);
+        reverse(applyGear(-speed));
     }
 }

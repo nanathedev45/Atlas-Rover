@@ -7,13 +7,12 @@ Two DC drive motors run through an H-bridge motor driver (L298N-style
 ## Features
 
 - Analog throttle (R2) and brake/reverse (L2) mixed into one signed speed.
-- Servo steering from the difference between the right and left stick X axes.
-- Steering-straighten override on R1.
-- Emergency stop while the PS button is held.
+- Servo steering on the right stick, with a small dead zone.
+- Steering-straighten override on R3.
+- Emergency stop on the PS button, which stays on until reset.
 - Motors stop if the controller disconnects.
 - Controller LED turns green while connected.
-- 5-speed gear shift logic (R1 up, L1 down, rumble at the limits). It is
-  implemented but **not yet wired into the main loop**.
+- 5 gears that limit top speed (R1 up, L1 down, rumble at the limits).
 
 ## Hardware
 
@@ -43,11 +42,19 @@ after changing them. The build stops if `.env` or any pin is missing.
 |----------------|--------|
 | R2 (analog)    | Throttle, forward |
 | L2 (analog)    | Brake / reverse (`speed = R2 − L2`) |
-| Right stick X  | Steer (right stick right → turn right) |
-| Left stick X   | Steer (left stick left → turn right; steering = R − L) |
-| R1             | Straighten steering to 90°. Gear up when `gearShift()` is enabled |
-| L1             | Gear down when `gearShift()` is enabled |
-| PS button      | Emergency stop while held |
+| Right stick X  | Steer |
+| R3             | Hold to straighten steering to 90° |
+| R1 / L1        | Gear up / gear down |
+| PS button      | Emergency stop |
+| Options        | Reset the emergency stop (triggers released) |
+
+### Gears
+
+The rover starts in gear 1. Gears apply to forward and reverse.
+
+| Gear      | 1   | 2   | 3   | 4   | 5    |
+|-----------|-----|-----|-----|-----|------|
+| Top speed | 40% | 55% | 70% | 85% | 100% |
 
 ## Project structure
 
@@ -66,8 +73,8 @@ Atlas-Rover/
 | `Pins`       | Motor-driver and servo pin globals |
 | `Motor`      | `drive()`, `reverse()`, `stop()`, `move()` |
 | `Steering`   | Steering servo and `turning()` |
-| `Controller` | `rumble()` haptic feedback |
-| `GearBox`    | `gearShift()` 1–5 gear state machine |
+| `Controller` | `rumble()` and `updateRumble()` haptic feedback |
+| `GearBox`    | `gearShift()` and `applyGear()`, gears 1–5 |
 
 ## Build & flash
 
@@ -95,5 +102,9 @@ to `PS4.begin("xx:xx:xx:xx:xx:xx")`.
 
 The firmware logs at 115200 baud, only when something changes: controller
 connected or disconnected, `Drive mode`, `Reverse mode`, `Stationary mode`,
-emergency stop, and steering direction. The main loop runs about 50 times per
+emergency stop, gear, and steering direction. The main loop runs about 50 times per
 second (`delay(20)`).
+
+## License
+
+[MIT](LICENSE)
